@@ -1,0 +1,260 @@
+Smart Home Automation System
+A company named HomeSync is developing a smart-home automation system that allows customers to control electrical devices installed in different rooms of their homes.
+
+A customer may register one or more homes in the application. Each home contains several rooms such as a living room, bedroom, kitchen, or study room.
+
+Different smart devices can be installed inside a room.
+
+The company currently supports:
+Smart Lights
+Smart Air Conditioners
+Smart Fans
+More types of smart devices may be introduced in the future.
+
+All smart devices have some information and behaviour in common. Every device has a unique device ID, a device name, its current power status, and its power consumption.
+
+Every smart device should be capable of being:
+Switched ON
+Switched OFF
+Checked for its current status
+Checked for its current power consumption
+
+Different devices also provide their own functionality.
+
+A smart light allows the user to:
+Change its brightness.
+Increase or decrease the brightness.
+Set the brightness to a particular percentage.
+
+A smart air conditioner allows the user to:
+Set the temperature.
+Increase or decrease the temperature.
+Change the operating mode between values such as Cool, Fan, and Dry.
+
+A smart fan allows the user to:
+Set the fan speed.
+Increase the fan speed.
+Decrease the fan speed.
+The design should avoid repeating common device-related attributes and methods in every type of smart device.
+
+Setting Up a Home
+A customer named Rahul registers a home called Green Villa.Rahul creates the following rooms:
+Living Room
+Bedroom
+Kitchen
+
+The following devices are installed.
+Living Room
+Smart Light
+Device ID: 101
+Device Name: Main Light
+
+Smart AC
+Device ID: 102
+Device Name: Living Room AC
+
+Smart Fan
+Device ID: 103
+Device Name: Ceiling Fan
+Bedroom
+Smart Light
+Device ID: 201
+Device Name: Bedroom Light
+
+Smart AC
+Device ID: 202
+Device Name: Bedroom AC
+Kitchen
+Smart Light
+Device ID: 301
+Device Name: Kitchen Light
+
+A room should be able to:
+Add a device.
+Remove a device.
+Find a device using its device ID.
+Display all devices installed in the room.
+Calculate the total power consumption of devices currently switched on.
+When adding a device, the operation should receive the device being added.
+When removing or searching for a device, an appropriate identifier should be supplied to the operation.
+
+Device Control Scenario:
+Rahul enters the Living Room.
+He switches on the Main Light and sets its brightness to:
+70%
+He switches on the Living Room AC and sets the temperature to:
+22°C
+He changes the AC mode to:
+Cool
+He switches on the Ceiling Fan and changes its speed to:
+3
+The application should then display the current status of all devices in the Living Room.
+
+Searching for a Device:
+Rahul wants to locate the device having:
+
+Device ID: 102
+The system should search the Living Room and return the corresponding smart device.
+
+If no device with the supplied ID exists, the system should indicate that the device could not be found.
+
+Power Consumption
+Each smart device maintains its current power consumption.
+
+The application should calculate the total power consumption of all devices that are currently switched on in a room.
+
+Rahul should be able to request something equivalent to:
+
+Calculate Living Room Power Consumption
+and receive the total power being consumed.
+
+The customer should also be able to calculate the total power consumption of the entire home by adding the consumption of all its rooms.
+
+Moving a Device
+Rahul decides to move the Ceiling Fan from the Living Room to the Bedroom.
+
+The application should:
+Find the fan in the Living Room.
+Remove it from the Living Room.
+Add the same fan object to the Bedroom.
+Display the devices in both rooms after the operation.
+Do not create a new fan object when performing the move.
+Device Safety Requirement
+HomeSync has an important safety requirement.
+
+Every smart device contains an operation that immediately switches the device off in an emergency.
+
+The company has already designed the emergency shutdown behaviour and does not want individual device types to change this implementation.
+
+For example, a Smart AC or Smart Fan should not be able to provide its own version of the emergency shutdown operation.
+
+Use an appropriate Java feature to enforce this restriction.
+
+Unique Device ID Requirement
+Once a smart device has been created and given a device ID such as:
+102
+the ID must remain 102 for the complete lifetime of that object.
+
+A programmer should not be allowed to execute something equivalent to:
+
+deviceId = 500;
+after the device has been created.
+
+Use an appropriate Java feature to enforce this restriction.
+
+Security Configuration Requirement
+The HomeSync development team also provides a class responsible for storing the application's security configuration.
+
+For security reasons, developers must be able to create objects of this class, but they must not be allowed to create another class by inheriting from it.
+
+For example, the following should not be permitted:
+
+MySecurityConfiguration
+        IS-A
+SecurityConfiguration
+Use an appropriate Java feature to enforce this restriction.
+
+Complete Test Scenario:
+Perform the following operations:
+1.Create Rahul.
+2.Register Green Villa.
+3.Add the Living Room, Bedroom, and Kitchen to the home.
+4.Install the specified smart devices in the appropriate rooms.
+5.Switch on the Living Room light.
+6.Set its brightness to 70%.
+7.Switch on the Living Room AC.
+8.Set its temperature to 22°C.
+9.Set the AC mode to Cool.
+10.Switch on the Living Room fan.
+11.Set the fan speed to 3.
+12.Display all devices in the Living Room.
+13.Search for device ID 102.
+14.Calculate the total power consumption of the Living Room.
+15.Move the Ceiling Fan from the Living Room to the Bedroom.
+16.Display the contents of both rooms after moving the fan.
+17.Calculate the total power consumption of the complete home.
+18.Perform an emergency shutdown of all devices.
+19.Verify that all devices are switched off.
+
+Design Task:
+Based on the above scenario, identify the classes required to implement the application.
+
+For every class, identify:
+
+Suitable attributes
+Appropriate data types
+Meaningful operations
+Parameters required by each operation
+Return type of each operation
+Methods should be represented using proper signatures.
+For example:
+
+addDevice(SmartDevice device) : boolean
+
+removeDevice(int deviceId) : boolean
+
+findDevice(int deviceId) : SmartDevice
+
+setBrightness(int percentage) : void
+
+setTemperature(double temperature) : void
+
+changeMode(String mode) : void
+
+setSpeed(int speed) : void
+
+calculatePowerConsumption() : double
+Do not use vague methods such as:
+
+add()
+remove()
+change()
+find()
+The parameter should make it clear what the method operates on.
+
+Relationship Analysis
+Identify appropriate HAS-A relationships in the application.
+
+Also identify the valid IS-A relationships among different types of smart devices.
+
+Your design should ensure that a newly introduced smart device automatically receives all common smart-device functionality without rewriting it.
+
+For example, the company may introduce the following device in the future:
+
+Smart Heater
+The developers should only need to implement heater-specific features while reusing the common device functionality.
+
+final Keyword Analysis
+Identify three different places where the Java final keyword should be used in this application:
+
+To prevent the device ID from changing after object creation.
+
+To prevent child classes from changing the emergency shutdown behaviour.
+
+To prevent the SecurityConfiguration class from being inherited.
+
+Explain which use represents:
+final variable
+final method
+final class
+UML Class Diagram
+Draw a UML class diagram for the system.
+
+The diagram must show:
+Class names
+Attributes with data types
+Methods with parameters
+Method return types
+HAS-A relationships
+IS-A relationships
+Multiplicity
+Appropriate use of final
+Use multiplicities such as:
+1
+0..1
+0..*
+1..*
+where appropriate.
+
+Finally, justify why each relationship has been represented as either HAS-A or IS-A.
+

@@ -1,0 +1,710 @@
+===== Vehicle.java =====
+
+public abstract class Vehicle {
+    private final String vehicleNumber;
+    private String vehicleModel;
+    private String currentLocation;
+    private boolean available;
+    private double farePerKm;
+
+    public Vehicle(String vehicleNumber, String vehicleModel, String currentLocation, double farePerKm) {
+        this.vehicleNumber = vehicleNumber;
+        this.vehicleModel = vehicleModel;
+        this.currentLocation = currentLocation;
+        this.farePerKm = farePerKm;
+        this.available = true;
+    }
+
+    public void markAvailable() {
+        this.available = true;
+    }
+
+    public void markUnavailable() {
+        this.available = false;
+    }
+
+    public void updateLocation(String location) {
+        this.currentLocation = location;
+    }
+
+    public double calculateFare(double distance) {
+        return distance * farePerKm;
+    }
+
+    // final method: subclasses cannot override the safety verification logic
+    public final boolean verifySafety() {
+        System.out.println("Vehicle " + vehicleNumber + " passed mandatory safety check.");
+        return true;
+    }
+
+    public String getVehicleNumber() {
+        return vehicleNumber;
+    }
+
+    public String getVehicleModel() {
+        return vehicleModel;
+    }
+
+    public String getCurrentLocation() {
+        return currentLocation;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public double getFarePerKm() {
+        return farePerKm;
+    }
+
+    public abstract String getVehicleType();
+
+    public abstract String getDetails();
+}
+
+
+===== Car.java =====
+
+public class Car extends Vehicle {
+    private int numberOfSeats;
+    private boolean airConditioned;
+
+    public Car(String vehicleNumber, String vehicleModel, String currentLocation,
+                double farePerKm, int numberOfSeats, boolean airConditioned) {
+        super(vehicleNumber, vehicleModel, currentLocation, farePerKm);
+        this.numberOfSeats = numberOfSeats;
+        this.airConditioned = airConditioned;
+    }
+
+    @Override
+    public String getVehicleType() {
+        return "Car";
+    }
+
+    public int getNumberOfSeats() {
+        return numberOfSeats;
+    }
+
+    public boolean isAirConditioned() {
+        return airConditioned;
+    }
+
+    @Override
+    public String getDetails() {
+        return "Car [" + getVehicleNumber() + ", " + getVehicleModel() + ", Seats=" + numberOfSeats
+                + ", AC=" + airConditioned + ", Fare/km=" + getFarePerKm() + "]";
+    }
+}
+
+
+===== Bike.java =====
+
+public class Bike extends Vehicle {
+    private boolean helmetAvailable;
+
+    public Bike(String vehicleNumber, String vehicleModel, String currentLocation,
+                double farePerKm, boolean helmetAvailable) {
+        super(vehicleNumber, vehicleModel, currentLocation, farePerKm);
+        this.helmetAvailable = helmetAvailable;
+    }
+
+    @Override
+    public String getVehicleType() {
+        return "Bike";
+    }
+
+    public boolean isHelmetAvailable() {
+        return helmetAvailable;
+    }
+
+    @Override
+    public String getDetails() {
+        return "Bike [" + getVehicleNumber() + ", " + getVehicleModel() + ", Helmet=" + helmetAvailable
+                + ", Fare/km=" + getFarePerKm() + "]";
+    }
+}
+
+
+===== Auto.java =====
+
+public class Auto extends Vehicle {
+    private int maxPassengers;
+
+    public Auto(String vehicleNumber, String vehicleModel, String currentLocation,
+                double farePerKm, int maxPassengers) {
+        super(vehicleNumber, vehicleModel, currentLocation, farePerKm);
+        this.maxPassengers = maxPassengers;
+    }
+
+    @Override
+    public String getVehicleType() {
+        return "Auto";
+    }
+
+    public int getMaxPassengers() {
+        return maxPassengers;
+    }
+
+    @Override
+    public String getDetails() {
+        return "Auto [" + getVehicleNumber() + ", " + getVehicleModel() + ", MaxPassengers=" + maxPassengers
+                + ", Fare/km=" + getFarePerKm() + "]";
+    }
+}
+
+
+===== Driver.java =====
+
+public class Driver {
+    private int driverId;
+    private String name;
+    private String mobileNumber;
+    private double rating;
+    private String currentLocation;
+    private boolean available;
+
+    private int ratingCount;
+    private double ratingTotal;
+
+    public Driver(int driverId, String name, String mobileNumber, double initialRating, String currentLocation) {
+        this.driverId = driverId;
+        this.name = name;
+        this.mobileNumber = mobileNumber;
+        this.rating = initialRating;
+        this.currentLocation = currentLocation;
+        this.available = true;
+        this.ratingCount = 1;
+        this.ratingTotal = initialRating;
+    }
+
+    public boolean acceptRide(Ride ride) {
+        ride.setStatus(RideStatus.BOOKED);
+        System.out.println("Driver " + name + " accepted ride " + ride.getRideId());
+        return true;
+    }
+
+    public boolean rejectRide(Ride ride) {
+        System.out.println("Driver " + name + " rejected ride " + ride.getRideId());
+        return true;
+    }
+
+    public void updateLocation(String location) {
+        this.currentLocation = location;
+    }
+
+    public boolean startRide(Ride ride) {
+        return ride.startRide();
+    }
+
+    public boolean completeRide(Ride ride) {
+        return ride.completeRide();
+    }
+
+    public void markAvailable() {
+        this.available = true;
+    }
+
+    public void markUnavailable() {
+        this.available = false;
+    }
+
+    // called by Customer.rateDriver()
+    public boolean addRating(int newRating) {
+        if (newRating < 1 || newRating > 5) {
+            return false;
+        }
+        ratingTotal += newRating;
+        ratingCount++;
+        rating = ratingTotal / ratingCount;
+        return true;
+    }
+
+    public int getDriverId() {
+        return driverId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getMobileNumber() {
+        return mobileNumber;
+    }
+
+    public double getRating() {
+        return rating;
+    }
+
+    public String getCurrentLocation() {
+        return currentLocation;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+}
+
+
+===== Customer.java =====
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Customer {
+    private int customerId;
+    private String name;
+    private String mobileNumber;
+    private List<Ride> rideHistory;
+
+    public Customer(int customerId, String name, String mobileNumber) {
+        this.customerId = customerId;
+        this.name = name;
+        this.mobileNumber = mobileNumber;
+        this.rideHistory = new ArrayList<>();
+    }
+
+    public Ride bookRide(Vehicle vehicle, String pickup, String destination, double distance) {
+        Ride ride = new Ride(this, vehicle, pickup, destination, distance);
+        rideHistory.add(ride);
+        vehicle.markUnavailable();
+        System.out.println(name + " booked ride " + ride.getRideId() + " (" + pickup + " -> " + destination + ")");
+        return ride;
+    }
+
+    public boolean rateDriver(Driver driver, int rating) {
+        return driver.addRating(rating);
+    }
+
+    public Ride[] getRideHistory() {
+        return rideHistory.toArray(new Ride[0]);
+    }
+
+    public int getCustomerId() {
+        return customerId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getMobileNumber() {
+        return mobileNumber;
+    }
+
+    public void addRideToHistory(Ride ride) {
+        if (!rideHistory.contains(ride)) {
+            rideHistory.add(ride);
+        }
+    }
+}
+
+
+===== RideStatus.java =====
+
+public enum RideStatus {
+    BOOKED,
+    IN_PROGRESS,
+    COMPLETED,
+    CANCELLED
+}
+
+
+===== PaymentStatus.java =====
+
+public enum PaymentStatus {
+    PENDING,
+    PAID
+}
+
+
+===== Ride.java =====
+
+public class Ride {
+    private static int nextRideId = 1001;
+
+    private int rideId;
+    private Customer customer;
+    private Driver driver;
+    private Vehicle vehicle;
+    private String pickupLocation;
+    private String destination;
+    private double distance;
+    private double fare;
+    private RideStatus status;
+    private Payment payment;
+
+    public Ride(Customer customer, Vehicle vehicle, String pickupLocation, String destination, double distance) {
+        this.rideId = nextRideId++;
+        this.customer = customer;
+        this.vehicle = vehicle;
+        this.pickupLocation = pickupLocation;
+        this.destination = destination;
+        this.distance = distance;
+        this.fare = vehicle.calculateFare(distance);
+        this.status = RideStatus.BOOKED;
+    }
+
+    public boolean assignDriver(Driver driver) {
+        this.driver = driver;
+        driver.markUnavailable();
+        vehicle.markUnavailable();
+        System.out.println("Driver " + driver.getName() + " assigned to ride " + rideId);
+        return true;
+    }
+
+    public boolean startRide() {
+        if (status != RideStatus.BOOKED) {
+            System.out.println("Ride " + rideId + " cannot be started from status " + status);
+            return false;
+        }
+        status = RideStatus.IN_PROGRESS;
+        System.out.println("Ride " + rideId + " started. Status: " + status);
+        return true;
+    }
+
+    public boolean completeRide() {
+        if (status != RideStatus.IN_PROGRESS) {
+            System.out.println("Ride " + rideId + " cannot be completed from status " + status);
+            return false;
+        }
+        status = RideStatus.COMPLETED;
+        if (driver != null) driver.markAvailable();
+        vehicle.markAvailable();
+        System.out.println("Ride " + rideId + " completed. Status: " + status);
+        return true;
+    }
+
+    public boolean cancelRide() {
+        if (status == RideStatus.COMPLETED) {
+            System.out.println("Ride " + rideId + " is already completed and cannot be cancelled.");
+            return false;
+        }
+        if (status == RideStatus.CANCELLED) {
+            System.out.println("Ride " + rideId + " is already cancelled.");
+            return false;
+        }
+        status = RideStatus.CANCELLED;
+        if (driver != null) driver.markAvailable();
+        vehicle.markAvailable();
+        System.out.println("Ride " + rideId + " cancelled. Status: " + status);
+        return true;
+    }
+
+    public void setStatus(RideStatus status) {
+        this.status = status;
+    }
+
+    public void attachPayment(Payment payment) {
+        this.payment = payment;
+    }
+
+    public int getRideId() {
+        return rideId;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public Driver getDriver() {
+        return driver;
+    }
+
+    public Vehicle getVehicle() {
+        return vehicle;
+    }
+
+    public String getPickupLocation() {
+        return pickupLocation;
+    }
+
+    public String getDestination() {
+        return destination;
+    }
+
+    public double getDistance() {
+        return distance;
+    }
+
+    public double getFare() {
+        return fare;
+    }
+
+    public RideStatus getStatus() {
+        return status;
+    }
+
+    public Payment getPayment() {
+        return payment;
+    }
+
+    public String getSummary() {
+        String driverName = (driver != null) ? driver.getName() : "N/A";
+        String payStatus = (payment != null) ? payment.getPaymentStatus().toString() : "NO PAYMENT";
+        return "Ride#" + rideId + " | Driver: " + driverName + " | Vehicle: " + vehicle.getDetails()
+                + " | " + pickupLocation + " -> " + destination + " | Distance: " + distance + "km"
+                + " | Fare: Rs." + fare + " | Status: " + status + " | Payment: " + payStatus;
+    }
+}
+
+
+===== Payment.java =====
+
+public class Payment {
+    private static int nextPaymentId = 9001;
+
+    private int paymentId;
+    private double amount;
+    private String paymentMode;
+    private PaymentStatus paymentStatus;
+    private Ride ride;
+
+    public Payment(Ride ride, double amount, String paymentMode) {
+        this.paymentId = nextPaymentId++;
+        this.ride = ride;
+        this.amount = amount;
+        this.paymentMode = paymentMode;
+        this.paymentStatus = PaymentStatus.PENDING;
+        ride.attachPayment(this);
+    }
+
+    public boolean makePayment(double amount, String mode) {
+        if (amount != this.amount) {
+            System.out.println("Payment amount mismatch for ride " + ride.getRideId());
+            return false;
+        }
+        this.paymentMode = mode;
+        this.paymentStatus = PaymentStatus.PAID;
+        System.out.println("Payment of Rs." + amount + " via " + mode + " successful for ride " + ride.getRideId());
+        return true;
+    }
+
+    public int getPaymentId() {
+        return paymentId;
+    }
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public String getPaymentMode() {
+        return paymentMode;
+    }
+
+    public PaymentStatus getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public Ride getRide() {
+        return ride;
+    }
+}
+
+
+===== PaymentSecurityConfiguration.java =====
+
+// final class: cannot be subclassed (Requirement 3)
+public final class PaymentSecurityConfiguration {
+    private String paymentGatewayName;
+    private String merchantCode;
+    private String securityMode;
+    private int transactionTimeout;
+
+    public PaymentSecurityConfiguration(String paymentGatewayName, String merchantCode,
+                                         String securityMode, int transactionTimeout) {
+        this.paymentGatewayName = paymentGatewayName;
+        this.merchantCode = merchantCode;
+        this.securityMode = securityMode;
+        this.transactionTimeout = transactionTimeout;
+    }
+
+    public String getPaymentGatewayName() {
+        return paymentGatewayName;
+    }
+
+    public String getMerchantCode() {
+        return merchantCode;
+    }
+
+    public String getSecurityMode() {
+        return securityMode;
+    }
+
+    public int getTransactionTimeout() {
+        return transactionTimeout;
+    }
+
+    @Override
+    public String toString() {
+        return "PaymentSecurityConfiguration [Gateway=" + paymentGatewayName + ", Merchant=" + merchantCode
+                + ", Mode=" + securityMode + ", Timeout=" + transactionTimeout + "s]";
+    }
+}
+
+
+===== VehicleSearchService.java =====
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class VehicleSearchService {
+    private List<Vehicle> allVehicles;
+
+    public VehicleSearchService() {
+        this.allVehicles = new ArrayList<>();
+    }
+
+    public void registerVehicle(Vehicle vehicle) {
+        allVehicles.add(vehicle);
+    }
+
+    // searchVehicle(String location, String vehicleType) : Vehicle[]
+    public Vehicle[] searchVehicle(String location, String vehicleType) {
+        List<Vehicle> result = new ArrayList<>();
+        for (Vehicle v : allVehicles) {
+            boolean locationMatch = v.getCurrentLocation().equalsIgnoreCase(location);
+            boolean typeMatch = (vehicleType == null) || v.getVehicleType().equalsIgnoreCase(vehicleType);
+            if (locationMatch && typeMatch && v.isAvailable()) {
+                result.add(v);
+            }
+        }
+        return result.toArray(new Vehicle[0]);
+    }
+}
+
+
+===== Main.java =====
+
+public class Main {
+    public static void main(String[] args) {
+
+        System.out.println("===== 1. Create customer =====");
+        Customer rahul = new Customer(501, "Rahul", "9876543210");
+
+        System.out.println("\n===== 2. Create vehicles (cars, bikes, autos) =====");
+        VehicleSearchService searchService = new VehicleSearchService();
+
+        Car car1 = new Car("TS09AB1234", "Swift Dzire", "Ameerpet", 20.0, 4, true);
+        Car car2 = new Car("TS09AB5678", "Honda City", "Gachibowli", 20.0, 4, true);
+        Bike bike1 = new Bike("TS09BK1111", "Activa", "Ameerpet", 10.0, true);
+        Auto auto1 = new Auto("TS09AU2222", "Bajaj Auto", "Ameerpet", 15.0, 3);
+
+        searchService.registerVehicle(car1);
+        searchService.registerVehicle(car2);
+        searchService.registerVehicle(bike1);
+        searchService.registerVehicle(auto1);
+
+        System.out.println("Registered: " + car1.getDetails());
+        System.out.println("Registered: " + car2.getDetails());
+        System.out.println("Registered: " + bike1.getDetails());
+        System.out.println("Registered: " + auto1.getDetails());
+
+        System.out.println("\n===== 3. Create driver and associate with vehicle =====");
+        Driver ramesh = new Driver(301, "Ramesh", "9000011111", 4.7, "Ameerpet");
+        System.out.println("Driver created: " + ramesh.getName() + " (Rating: " + ramesh.getRating() + ")");
+
+        System.out.println("\n===== 4. Search for vehicles available at Ameerpet =====");
+        Vehicle[] atAmeerpet = searchService.searchVehicle("Ameerpet", null);
+        for (Vehicle v : atAmeerpet) {
+            System.out.println(" -> " + v.getDetails());
+        }
+
+        System.out.println("\n===== 5. Search specifically for available cars =====");
+        Vehicle[] carsAtAmeerpet = searchService.searchVehicle("Ameerpet", "Car");
+        for (Vehicle v : carsAtAmeerpet) {
+            System.out.println(" -> " + v.getDetails());
+        }
+
+        System.out.println("\n===== 6. Rahul selects one car =====");
+        Vehicle selectedCar = carsAtAmeerpet[0];
+        System.out.println("Selected: " + selectedCar.getDetails());
+        selectedCar.verifySafety();
+
+        System.out.println("\n===== 7. Create ride from Ameerpet to Hitech City =====");
+        Ride ride1 = rahul.bookRide(selectedCar, "Ameerpet", "Hitech City", 12.0);
+
+        System.out.println("\n===== 8. Assign Ramesh as driver =====");
+        ride1.assignDriver(ramesh);
+
+        System.out.println("\n===== 9. Ramesh accepts the ride =====");
+        ramesh.acceptRide(ride1);
+
+        System.out.println("\n===== 10. Mark driver and vehicle unavailable (already done on assignment) =====");
+        System.out.println("Driver available? " + ramesh.isAvailable());
+        System.out.println("Vehicle available? " + selectedCar.isAvailable());
+
+        System.out.println("\n===== 11. Start the ride =====");
+        ramesh.startRide(ride1);
+
+        System.out.println("\n===== 12. Update driver location during journey =====");
+        ramesh.updateLocation("Kondapur (en route)");
+        System.out.println("Driver location: " + ramesh.getCurrentLocation());
+
+        System.out.println("\n===== 13. Calculate fare for 12 km =====");
+        double fare = selectedCar.calculateFare(12.0);
+        System.out.println("Calculated fare: Rs." + fare);
+
+        System.out.println("\n===== 14. Complete the ride =====");
+        ramesh.completeRide(ride1);
+
+        System.out.println("\n===== 15. Driver and vehicle available again =====");
+        System.out.println("Driver available? " + ramesh.isAvailable());
+        System.out.println("Vehicle available? " + selectedCar.isAvailable());
+
+        System.out.println("\n===== 16. Create payment for the ride =====");
+        Payment payment1 = new Payment(ride1, ride1.getFare(), "UPI");
+        System.out.println("Payment created, status: " + payment1.getPaymentStatus());
+
+        System.out.println("\n===== 17 & 18. Make payment (UPI) and mark Paid =====");
+        payment1.makePayment(240.0, "UPI");
+        System.out.println("Payment status: " + payment1.getPaymentStatus());
+
+        System.out.println("\n===== 19. Rahul rates Ramesh 5 =====");
+        boolean rated = rahul.rateDriver(ramesh, 5);
+        System.out.println("Rating accepted? " + rated + " | New driver rating: " + ramesh.getRating());
+
+        System.out.println("\n===== 20. Display Rahul's ride history =====");
+        for (Ride r : rahul.getRideHistory()) {
+            System.out.println(" -> " + r.getSummary());
+        }
+
+        System.out.println("\n===== 21. Create another ride =====");
+        Vehicle[] bikesAtAmeerpet = searchService.searchVehicle("Ameerpet", "Bike");
+        Vehicle selectedBike = bikesAtAmeerpet[0];
+        Ride ride2 = rahul.bookRide(selectedBike, "Ameerpet", "Kukatpally", 8.0);
+        ride2.assignDriver(new Driver(302, "Suresh", "9000022222", 4.5, "Ameerpet"));
+
+        System.out.println("\n===== 22. Cancel the new ride before it starts =====");
+        boolean cancelled = ride2.cancelRide();
+        System.out.println("Cancellation successful? " + cancelled);
+
+        System.out.println("\n===== 23. Verify driver and vehicle available again =====");
+        System.out.println("Vehicle available? " + selectedBike.isAvailable());
+        System.out.println("Driver available? " + ride2.getDriver().isAvailable());
+
+        System.out.println("\n===== Bonus: attempt to cancel a completed ride =====");
+        boolean cancelCompleted = ride1.cancelRide();
+        System.out.println("Cancel completed ride successful? " + cancelCompleted + " (expected false)");
+
+        System.out.println("\n===== Bonus: invalid rating rejected =====");
+        boolean badRating = rahul.rateDriver(ramesh, 7);
+        System.out.println("Rating of 7 accepted? " + badRating + " (expected false)");
+
+        System.out.println("\n===== Bonus: final Vehicle Registration Number =====");
+        System.out.println("selectedCar.getVehicleNumber() = " + selectedCar.getVehicleNumber());
+        System.out.println("(vehicleNumber is declared 'final' in Vehicle -> cannot be reassigned after construction)");
+
+        System.out.println("\n===== Bonus: PaymentSecurityConfiguration (final class) =====");
+        PaymentSecurityConfiguration secConfig = new PaymentSecurityConfiguration(
+                "Razorpay", "GORIDE_MERCHANT_01", "3D_SECURE", 120);
+        System.out.println(secConfig);
+        System.out.println("(PaymentSecurityConfiguration is declared 'final' -> cannot be extended)");
+
+        System.out.println("\n===== 24. Final ride history after all operations =====");
+        for (Ride r : rahul.getRideHistory()) {
+            System.out.println(" -> " + r.getSummary());
+        }
+    }
+}
+
+

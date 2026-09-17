@@ -1,0 +1,349 @@
+import java.util.ArrayList;
+import java.util.List;
+
+public class Customer {
+    private String name;
+    private List<SmartHome> homes = new ArrayList<>();
+
+    public Customer(String name) {
+        this.name = name;
+    }
+
+    public void registerHome(SmartHome home) {
+        homes.add(home);
+    }
+}
+public class Devices {
+ boolean switchOn;
+    int deviceId;
+    String deviceName;
+    double powerConsumption;
+
+    Devices(int deviceId, String deviceName, double powerConsumption){
+        this.deviceId = deviceId;
+        this.deviceName = deviceName;
+        this.powerConsumption = powerConsumption;
+    }
+
+    void turnOn(){
+        if(switchOn){
+            System.out.println("Device is already ON");
+        } else {
+            System.out.println("Device is now ON");
+        }
+        switchOn = true;
+    }
+    void turnOff(){
+        if(!switchOn){
+            System.out.println("Device is already OFF");
+        } else {
+            System.out.println("Device is now OFF");
+        }
+        switchOn = false;
+    }
+    void status(){
+        if(switchOn){
+            System.out.println("Device is ON");
+        }else{
+            System.out.println("Device is OFF");
+        }
+    }
+    void checkPowerConsumption(){
+        System.out.println("Power consumption is being checked");
+        System.out.println("Power consumption: " + powerConsumption);
+    }   
+}
+import java.util.*;
+public class Rooms {
+    String name;
+    List<Devices> devices = new ArrayList<Devices>();
+
+    Rooms(String name){
+        this.name = name;
+        System.out.println("Room created: " + name);
+    }
+
+    void addDevice(Devices device){
+        devices.add(device);
+        System.out.println("Device added to the room");
+    }
+
+    void removeDevice(Devices device){
+        devices.remove(device);
+        System.out.println("Device removed from the room");
+    }
+
+    void FindDevice(int deviceId){
+        for(Devices device : devices){
+            if(device.deviceId == deviceId){
+                System.out.println("Device found: " + device.deviceName);
+                return;
+            }
+        }
+        System.out.println("Device not found");
+    }
+
+    void TotalPowerConsumption(){
+        double totalPowerConsumption = 0;
+        for(Devices device : devices){
+            totalPowerConsumption += device.powerConsumption;
+        }
+        System.out.println("Total power consumption of the room: " + totalPowerConsumption);
+    }
+
+    void DisplayDevices(){
+        System.out.println("Devices in the room:");
+        for(Devices device : devices){
+            System.out.println("Device ID: " + device.deviceId + ", Device Name: " + device.deviceName);
+        }
+    }
+}
+class SmartAirConditionor extends Devices{
+    int temperature;
+    String mode;
+    boolean EnergySavingMode;
+
+    SmartAirConditionor(int deviceId, String deviceName, double powerConsumption, int temperature, String mode){
+        super(deviceId, deviceName, powerConsumption);
+        this.temperature = temperature;
+        this.mode = mode;
+    }
+
+    void checkTemperature(){
+        System.out.println("Temperature is: " + temperature);
+    }
+
+    void ChangeTemperature(int newTemperature){
+        temperature = newTemperature;
+        System.out.println("Temperature changed to: " + temperature);
+    }
+
+    void ChangeMode(String newMode){
+        mode = newMode;
+        System.out.println("Mode changed to: " + mode);
+    }
+
+    void OnEnergySavingMode(){
+        EnergySavingMode = true;
+        this.temperature = 24;
+        this.powerConsumption -= 50;
+        System.out.println("Energy saving mode is ON");
+    }
+}
+import java.util.*;
+class SmartHome{
+    String name;
+    List<Rooms> rooms = new ArrayList<Rooms>();
+    double area;
+    double colony;
+
+    SmartHome(String name){
+        this.name = name;
+        System.out.println("Smart home created: " + name);
+    }
+
+    void addRoom(Rooms room){
+        rooms.add(room);
+        System.out.println("Room added to the smart home");
+    }
+
+    void CalculateTotalPowerConsumption(){
+        double totalPowerConsumption = 0;
+        for(Rooms room : rooms){
+            for(Devices device : room.devices){
+                if(device.switchOn){
+                    totalPowerConsumption += device.powerConsumption;
+                }
+            }
+        }
+        System.out.println("Total power consumption of the smart home: " + totalPowerConsumption);
+    }
+
+    void DisplayDevices(){
+        for(Rooms room : rooms){
+            System.out.println("Devices in " + room.name + ":");
+            room.DisplayDevices();
+        }
+    }
+
+    void EmergencyShutdown(){
+        for(Rooms room : rooms){
+            for(Devices device : room.devices){
+                device.turnOff();
+            }
+        }
+    }
+
+    void DisplayDeviceStatuses(){
+        for(Rooms room : rooms){
+            System.out.println("Status of devices in " + room.name + ":");
+            for(Devices device : room.devices){
+                System.out.print(device.deviceName + ": ");
+                device.status();
+            }
+        }
+    }
+
+}
+
+class SmartLights extends Devices{
+    int brightnessLevel;
+    int maxBrightness=100;
+    int minBrightness=0;
+    String color="white";
+
+    SmartLights(int deviceId, String deviceName, double powerConsumption, int brightnessLevel){
+        super(deviceId, deviceName, powerConsumption);
+        this.brightnessLevel = brightnessLevel;
+    }
+
+    void turnOn(int claps){
+        if(claps == 2){
+            if(switchOn){
+                System.out.println("Device is already ON");
+            } else {
+                System.out.println("Device is now ON");
+            }
+            switchOn = true;
+        }else{
+            System.out.println("Invalid number of claps. Device remains OFF");
+        }
+    }
+
+    void turnOff(int claps){
+        if(claps == 2){
+            if(!switchOn){
+                System.out.println("Device is already OFF");
+            } else {
+                System.out.println("Device is now OFF");
+            }
+            switchOn = false;
+        }else{
+            System.out.println("Invalid number of claps. Device remains ON");
+        }
+    }
+
+    void checkBrightnessLevel(){
+        
+        System.out.println("Brightness level is: " + brightnessLevel);
+    }
+
+    void ChangeBrightnessLevel(int newBrightnessLevel){
+        brightnessLevel = newBrightnessLevel;
+        if(brightnessLevel>maxBrightness){
+            System.out.println("Brightness level is above maximum limit. Setting to maximum limit.");
+            brightnessLevel=maxBrightness;
+        }
+        else if(brightnessLevel<minBrightness){
+            System.out.println("Brightness level is below minimum limit. Setting to minimum limit.");
+            brightnessLevel=minBrightness;
+        }
+        System.out.println("Brightness level changed to: " + brightnessLevel);
+    }
+    void IncreaseBrightnessLevel(int increment){
+        brightnessLevel += increment;
+        if(brightnessLevel>maxBrightness){
+            System.out.println("Brightness level is above maximum limit. Setting to maximum limit.");
+            brightnessLevel=maxBrightness;
+        }
+        else if(brightnessLevel<minBrightness){
+            System.out.println("Brightness level is below minimum limit. Setting to minimum limit.");
+            brightnessLevel=minBrightness;
+        }
+        System.out.println("Brightness level increased to: " + brightnessLevel);
+    }
+    void DecreaseBrightnessLevel(int decrement){
+        brightnessLevel -= decrement;
+        if(brightnessLevel<minBrightness){
+            System.out.println("Brightness level is below minimum limit. Setting to minimum limit.");
+            brightnessLevel=minBrightness;
+        }
+        System.out.println("Brightness level decreased to: " + brightnessLevel);
+    }
+
+    void ChangeColor(String color){
+        this.color = color;
+    }
+
+
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Customer rahul = new Customer("Rahul");
+
+        SmartHome greenVilla = new SmartHome("Green Villa");
+        rahul.registerHome(greenVilla);
+
+        Rooms livingRoom = new Rooms("Living Room");
+        Rooms bedroom = new Rooms("Bedroom");
+        Rooms kitchen = new Rooms("Kitchen");
+
+        greenVilla.addRoom(livingRoom);
+        greenVilla.addRoom(bedroom);
+        greenVilla.addRoom(kitchen);
+
+        Devices mainLight =
+            new SmartLights(101, "Main Light", 60, 0);
+
+        Devices livingRoomAc =
+            new SmartAirConditionor(102, "Living Room AC", 1500, 24, "Cool");
+
+        Devices ceilingFan =
+            new SmartFan(103, "Ceiling Fan", 75, 1);
+
+        Devices bedroomLight =
+            new SmartLights(201, "Bedroom Light", 60, 0);
+
+        Devices bedroomAc =
+            new SmartAirConditionor(202, "Bedroom AC", 1500, 24, "Cool");
+
+        Devices kitchenLight =
+            new SmartLights(301, "Kitchen Light", 60, 0);
+
+        livingRoom.addDevice(mainLight);
+        livingRoom.addDevice(livingRoomAc);
+        livingRoom.addDevice(ceilingFan);
+        bedroom.addDevice(bedroomLight);
+        bedroom.addDevice(bedroomAc);
+        kitchen.addDevice(kitchenLight);
+
+        System.out.println("\n--- Controlling Living Room Devices ---");
+        mainLight.turnOn();
+        ((SmartLights) mainLight).ChangeBrightnessLevel(70);
+
+        livingRoomAc.turnOn();
+        ((SmartAirConditionor) livingRoomAc).ChangeTemperature(22);
+        ((SmartAirConditionor) livingRoomAc).ChangeMode("Cool");
+
+        ceilingFan.turnOn();
+        ((SmartFan) ceilingFan).ChangeSpeedLevel(3);
+
+        System.out.println("\n--- Living Room Devices ---");
+        livingRoom.DisplayDevices();
+
+        System.out.println("\n--- Searching for Device 102 ---");
+        livingRoom.FindDevice(102);
+
+        System.out.println("\n--- Living Room Power Consumption ---");
+        livingRoom.TotalPowerConsumption();
+
+        System.out.println("\n--- Moving Ceiling Fan to Bedroom ---");
+        livingRoom.removeDevice(ceilingFan);
+        bedroom.addDevice(ceilingFan);
+
+        System.out.println("\nLiving Room after moving the fan:");
+        livingRoom.DisplayDevices();
+        System.out.println("Bedroom after moving the fan:");
+        bedroom.DisplayDevices();
+
+        System.out.println("\n--- Complete Home Power Consumption ---");
+        greenVilla.CalculateTotalPowerConsumption();
+
+        System.out.println("\n--- Emergency Shutdown ---");
+        greenVilla.EmergencyShutdown();
+
+        System.out.println("\n--- Device Status After Emergency Shutdown ---");
+        greenVilla.DisplayDeviceStatuses();
+    }
+}
