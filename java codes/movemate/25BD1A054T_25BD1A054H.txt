@@ -1,0 +1,311 @@
+import java.util.*;
+class Basket {
+    private List<BasketEntry> entries;
+
+    public Basket() {
+        this.entries = new ArrayList<>();
+    }
+
+    public void addEntry(BasketEntry entry) {
+        entries.add(entry);
+    }
+
+    public List<BasketEntry> getEntries() {
+        return entries;
+    }
+}
+class BasketEntry {
+    private Offering offering;
+    private int quantity;
+
+    public BasketEntry(Offering offering, int quantity) {
+        this.offering = offering;
+        this.quantity = quantity;
+    }
+
+    public Offering getOffering() {
+        return offering;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+}
+import java.util.*;
+class BasketManager {
+    private List<Basket> baskets;
+
+    public BasketManager() {
+        this.baskets = new ArrayList<>();
+    }
+
+    public void addBasket(Basket basket) {
+        baskets.add(basket);
+    }
+
+    public Basket getBasket(int index) {
+        return baskets.get(index);
+    }
+
+    public void removeBasket(int index) {
+        baskets.remove(index);
+    }
+}
+class CancelCapability implements Capability {
+    private final Offering offering;
+    public CancelCapability(Offering offering) {
+        this.offering = offering;
+    }
+
+    @Override
+    public void execute() {
+        System.out.println("canceling " + offering.getTitle());
+    }
+}
+
+interface Capability {
+    void execute();
+}
+
+import java.time.LocalTime;
+class CodingBootcamp extends Offering {
+    private String programmingLanguage;
+    private String kitModel;
+
+    public CodingBootcamp(String id, String title, String provider, double baseFeePerSeat, int availableSeats,
+LocalTime startTime, String programmingLanguage, String kitModel) {
+        super(id, title, provider, baseFeePerSeat, availableSeats, startTime);
+        this.programmingLanguage = programmingLanguage;
+        this.kitModel = kitModel;
+    }
+
+    @Override
+    public void register() {
+        System.out.println("registering for coding boot camp");
+    }
+
+    @Override
+    public void cancel() {
+        System.out.println("canceling coding bootcamp  ");
+    }
+
+    @Override
+    public void joinRemoteSession() {
+        System.out.println("joining coding bootcamp remote session");
+    }
+}
+
+class JoinRemoteSessionCapability implements Capability {
+    private final Offering offering;
+    public JoinRemoteSessionCapability(Offering offering) {
+        this.offering = offering;
+    }
+    @Override
+    public void execute() {
+        System.out.println("joining " + offering.getTitle() + " remote session");
+    }
+}
+
+import java.time.*;
+import java.util.*;
+
+abstract class Offering {
+    private String id;
+    private String title;
+    private String provider;
+    private double baseFeePerSeat;
+    private int availableSeats;
+    private LocalTime startTime;
+    private Date startDateTime;
+    private List<Capability> capabilities;
+
+    public Offering(String id, String title, String provider, double baseFeePerSeat, int availableSeats, LocalTime
+startTime) {
+        this.id = id;
+        this.title = title;
+        this.provider = provider;
+        this.baseFeePerSeat = baseFeePerSeat;
+        this.availableSeats = availableSeats;
+        this.startTime = startTime;
+        this.capabilities = new ArrayList<>();
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getProvider() {
+        return provider;
+    }
+    public double getBaseFeePerSeat() {
+        return baseFeePerSeat;
+    }
+    public int getAvailableSeats() {
+        return availableSeats;
+    }
+    public LocalTime getStartTime() {
+        return startTime;}
+    public Date getStartDateTime() {
+        return startDateTime;}
+    public List<Capability> getCapabilities() {
+        return capabilities;
+    }
+    public abstract void register();
+    public abstract void cancel();
+    public abstract void joinRemoteSession();
+}
+import java.time.LocalTime;
+import java.util.*;
+class OfferingCapabilityManager {
+    private List<Offering> offerings;
+    private TrainingProvider trainingProvider;
+    public OfferingCapabilityManager(List<Offering> offerings, TrainingProvider trainingProvider) {
+        this.offerings = offerings;
+        this.trainingProvider = trainingProvider;
+    }
+    public void register(Offering offering) {
+        offering.register();
+        System.out.println("offering registered: " + offering.getTitle());
+    }
+    public void cancel(Offering offering) {
+        offering.cancel();
+        System.out.println("offering canceled: " + offering.getTitle());
+    }
+    public void joinRemoteSession(Offering offering) {
+        offering.joinRemoteSession();
+        System.out.println("offering joined remote session: " + offering.getTitle());
+    }
+    public List<Capability> getCapabilities(Offering offering) {
+        return offering.getCapabilities();
+    }
+}
+import java.time.LocalTime;
+import java.util.*;
+class OfferingService {
+    private OfferingCapabilityManager capabilityManager;
+    private BasketManager basketManager;
+    private TrainingProvider trainingProvider;
+    public OfferingService(OfferingCapabilityManager capabilityManager, BasketManager basketManager,
+TrainingProvider trainingProvider) {
+        this.capabilityManager = capabilityManager;
+        this.basketManager = basketManager;
+        this.trainingProvider = trainingProvider;
+    }
+    public void register(Offering offering) {
+        capabilityManager.register(offering);
+        basketManager.addBasket(new Basket());
+        registration = new Registration(basketManager.getBasket(0), offering);
+        registration.addEntry(new BasketEntry(offering, 1));
+    }
+    public void cancel(Offering offering) {
+        capabilityManager.cancel(offering);
+        basketManager.removeBasket(0);
+    }
+    public void joinRemoteSession(Offering offering) {
+        capabilityManager.joinRemoteSession(offering);
+    }
+    public Registration getRegistration() {
+        return registration;
+    }
+    private Registration registration;
+}
+class RegisterCapability implements Capability {
+    private final Offering offering;
+
+    public RegisterCapability(Offering offering) {
+        this.offering = offering;
+    }
+
+    @Override
+    public void execute() {
+        System.out.println("registering for " + offering.getTitle());
+    }}
+import java.util.*;
+class Registration {
+    private Basket basket;
+    private Offering offering;
+    private List<BasketEntry> entries;
+    public Registration(Basket basket, Offering offering) {
+        this.basket = basket;
+        this.offering = offering;
+        this.entries = new ArrayList<>();}
+    public Basket getBasket() {
+        return basket;}
+    public Offering getOffering() {
+        return offering;}
+    public List<BasketEntry> getEntries() {
+        return entries;
+    }
+    public void addEntry(BasketEntry entry) {
+        entries.add(entry);
+    }
+}
+import java.util.*;
+import java.time.*;
+public class SkillBridge {
+    public static void main(String[] args) {
+        CodingBootcamp codingBootcamp = new CodingBootcamp("CB001", "Coding Bootcamp", "ABC", 1000, 10,
+LocalTime.of(9, 0), "Python", "Python Kit");
+        YogaClass yogaClass = new YogaClass("YC001", "Yoga Class", "ABC", 200, 10, LocalTime.of(11, 0),
+"Beginner");
+        TrainingProvider trainingProvider = new TrainingProvider("ABC", "New York", "1234567890");
+        OfferingCapabilityManager capabilityManager = new OfferingCapabilityManager(Arrays.asList(codingBootcamp,
+ yogaClass), trainingProvider);
+        BasketManager basketManager = new BasketManager();
+        OfferingService offeringService = new OfferingService(capabilityManager, basketManager, trainingProvider);
+        offeringService.register(codingBootcamp);
+        offeringService.register(yogaClass);
+
+        System.out.println("Registration details:");
+        System.out.println("basket:" + offeringService.getRegistration().getBasket().getEntries());
+        System.out.println("offering:" + offeringService.getRegistration().getOffering().getTitle());
+    }
+}
+class TrainingProvider {
+    private String name;
+    private String city;
+    private String contact;
+    public TrainingProvider(String name, String city, String contact) {
+        this.name = name;
+        this.city = city;
+        this.contact = contact;
+    }
+    public String getName() {
+        return name;
+    }
+    public String getCity() {
+        return city;
+    }
+    public String getContact() {
+        return contact;
+    }
+}
+import java.time.LocalTime;
+class YogaClass extends Offering {
+    private String level;
+
+    public YogaClass(String id, String title, String provider, double baseFeePerSeat, int availableSeats,
+LocalTime startTime, String level) {
+        super(id, title, provider, baseFeePerSeat, availableSeats, startTime);
+        this.level = level;
+    }
+
+    @Override
+    public void register() {
+        System.out.println("registered for yoga class");
+    }
+
+    @Override
+    public void cancel() {
+        System.out.println("canceled yoga class");
+    }
+
+    @Override
+    public void joinRemoteSession() {
+        System.out.println("joining yoga class remote session");
+    }
+}

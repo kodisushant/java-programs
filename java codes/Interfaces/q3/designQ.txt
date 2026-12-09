@@ -1,0 +1,121 @@
+INTERFACES IN JAVA - EXERCISE
+PART 3: DESIGN TASK - COLLEGE SMART CARD
+
+Scenario:
+The college is giving every student a smart card. The same card is used in two places:
+1. At the canteen, to pay for food.
+2. At the library and lab doors, to check entry.
+
+The card also stores the student's attendance.
+
+Think before you code:
+Suppose the Canteen class receives the full StudentCard object. What stops the canteen code from reading or changing the student's attendance? Discuss this for two minutes before starting. By the end of this task, you will see how an interface makes the compiler block this.
+
+
+Step 1: Write the interface Payable
+It must have:
+- An abstract method boolean pay(double amount)
+- An abstract method double getBalance()
+- A static method isValidAmount(double amount) that returns true only if the amount is more than 0 and not more than 2000
+- A default method showBalance() that prints "Balance left: " followed by getBalance()
+
+
+Step 2: Write the interface EntryPass
+It must have:
+- An abstract method boolean canEnter(String place)
+
+
+Step 3: Write the class StudentCard
+It implements both Payable and EntryPass.
+- Private fields: rollNo (String), balance (double), attendance (int)
+- A constructor that takes rollNo and balance
+- pay(amount): if the amount is not valid (use Payable.isValidAmount) or is more than the balance, print "Payment failed" and return false. Otherwise, reduce the balance, print "Paid " followed by the amount, and return true.
+- canEnter(place): return true only for "LIBRARY" and "LAB"
+- Its own methods, which are not in any interface: markPresent() adds 1 to attendance, and getAttendance() returns attendance
+
+
+Step 4: Write two service classes
+- Canteen, with a static method buy(Payable card, double amount). It calls pay() and then showBalance().
+- Gate, with a static method check(EntryPass card, String place). It prints "Entry allowed to " or "Entry denied to " followed by the place.
+
+Note: Canteen accepts a Payable, not a StudentCard. Gate accepts an EntryPass, not a StudentCard.
+
+
+Step 5: Test your code with this main method
+
+public class SmartCardApp {
+    public static void main(String[] args) {
+        StudentCard card = new StudentCard("S101", 500);
+
+        Canteen.buy(card, 120);
+        Canteen.buy(card, 1000);
+
+        Gate.check(card, "LIBRARY");
+        Gate.check(card, "STAFF ROOM");
+
+        card.markPresent();
+        System.out.println("Attendance: " + card.getAttendance());
+    }
+}
+
+Expected output:
+Paid 120.0
+Balance left: 380.0
+Payment failed
+Balance left: 380.0
+Entry allowed to LIBRARY
+Entry denied to STAFF ROOM
+Attendance: 1
+
+
+Step 6: Try this and observe
+Inside Canteen.buy(), add this line:
+    card.markPresent();
+Compile the program. What error do you get? Write in your own words why the canteen cannot touch attendance, even though the object is a StudentCard.
+
+
+Extension (optional, for fast finishers)
+Write a class StaffCard that implements Payable and EntryPass, where canEnter() returns true for every place. Test it with the same Canteen and Gate classes without changing them.
+
+
+------------------------------------------------------------
+REFLECT ON YOUR DESIGN
+Answer each question in two or three sentences. There may be more than one good answer. What matters is your reason.
+------------------------------------------------------------
+
+About the interfaces
+
+1. We used two small interfaces, Payable and EntryPass, instead of one big interface called SmartCard with all the methods. What is the advantage of keeping them separate? Can you think of a card that would need only one of them?
+cuz it give us more flexibility 
+
+2. markPresent() and getAttendance() are not in any interface. Was that a good choice? Who should be allowed to mark attendance, and who should not?
+yes it is a good choice cuz all the classes dont need the attendance info and functions and also canteen should not have attendance access 
+
+3. Why is isValidAmount() static and not default? Would anything go wrong if you made it default?
+
+
+4. showBalance() is written only once, in the interface, but it calls getBalance(). Which class's getBalance() runs? What does this tell you about how default methods work?
+
+About the class
+
+5. Why are balance and attendance private? Write one line of code, placed in main, that could cause a problem if balance were public.
+
+6. StudentCard has no setBalance() method. Is this a mistake or a deliberate choice? If the college wants students to recharge the card, what method would you add, and what checks would it need?
+
+7. pay() returns true or false instead of returning nothing. How could the Canteen use this value? Suggest one change to Canteen.buy() that makes use of it.
+
+8. canEnter() only returns true or false. It does not print anything. Printing is done in Gate. Why is it better to keep the decision and the printing in different places?
+
+About the services
+
+9. Canteen.buy() accepts a Payable instead of a StudentCard. Give two benefits of this choice.
+
+10. When you added StaffCard, did you have to change Canteen or Gate? Why or why not? What would have happened if buy() had accepted a StudentCard?
+
+Looking ahead
+
+11. The payment limit of 2000 is written in one place. If the college changes it to 3000, how many places in your code need to change? Is this good or bad design?
+
+12. You probably wrote the same pay() code in both StudentCard and StaffCard. Is repeated code a problem? Can you think of a way to avoid it? (Hint: Can a class extend another class and also implement interfaces?)
+
+13. Could Payable and EntryPass have been abstract classes instead of interfaces? What would StudentCard lose if they were?

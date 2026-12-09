@@ -1,0 +1,3 @@
+interface Capability {
+    void execute();
+}

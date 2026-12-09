@@ -1,0 +1,247 @@
+INTERFACES IN JAVA - EXERCISE
+PART 1: MULTIPLE INHERITANCE AND RESTRICTED ACCESS
+
+Instructions: Read each program. Write whether it compiles. If it compiles, write the output. 
+If it does not compile, write which line fails and why.
+
+
+Q1. One class, two interfaces
+
+interface Singer { void sing(); }
+interface Dancer { void dance(); }
+
+class Performer implements Singer, Dancer {
+    public void sing()  { System.out.println("Singing"); }
+    public void dance() { System.out.println("Dancing"); }
+}
+
+public class Q1 {
+    public static void main(String[] args) {
+        Performer p = new Performer();
+        p.sing();
+        p.dance();
+    }
+}
+IT COMPILES
+Singing
+Dancing
+
+
+Q2. A missing method
+
+interface Singer { void sing(); }
+interface Dancer { void dance(); }
+
+class Performer implements Singer, Dancer {
+    public void sing() { System.out.println("Singing"); }
+    
+}
+
+Does this compile? If not, give two different ways to fix it.
+
+IT DOES NOT COMPILE
+
+WE SHOULD ALSO ADD
+public void dance(){ System.out.println("Dancing"};
+
+Q3. Interface reference versus object
+
+interface Singer { void sing(); }
+interface Dancer { void dance(); }
+
+class Performer implements Singer, Dancer {
+    public void sing()  { System.out.println("Singing"); }
+    public void dance() { System.out.println("Dancing"); }
+    public void act()   { System.out.println("Acting"); }
+}
+
+public class Q3 {
+    public static void main(String[] args) {
+        Singer s = new Performer();
+        s.sing();     // Line 1
+        s.dance();    // Line 2
+        s.act();      // Line 3
+    }
+}
+
+Follow-up: The object is a Performer, so why can't s dance?
+BECAUSE SINGER DOES NOT HAVE INTERFACE WITH DANCER
+AND ALSO SINGER IS AN INTERFACE
+
+
+Q4. Write the code
+
+Complete the class so that the program prints the output shown.
+
+interface Flyable   { void fly(); }
+interface Swimmable { void swim(); }
+
+class Duck ____________________ {
+    // write the methods here
+}
+
+public class Q4 {
+    public static void main(String[] args) {
+        Flyable f = new Duck();
+        Swimmable s = new Duck();
+        f.fly();
+        s.swim();
+    }
+}
+
+Expected output:
+Duck is flying
+Duck is swimming
+
+Follow-up: Using the reference f, can you call swim()? Why or why not?
+
+
+INTERFACES IN JAVA - EXERCISE
+PART 2: JAVA 8+ FEATURES (DEFAULT, STATIC AND PRIVATE METHODS)
+
+Instructions: Read each program. Write whether it compiles. If it compiles,
+write the output. If it does not compile, write which line fails and why.
+
+
+Q1. Default method
+
+interface Vehicle {
+    void drive();
+    default void horn() { System.out.println("Beep beep"); }
+}
+
+class Car implements Vehicle {
+    public void drive() { System.out.println("Car is driving"); }
+}
+
+public class Q1 {
+    public static void main(String[] args) {
+        Vehicle v = new Car();
+        v.drive();
+        v.horn();
+    }
+}
+
+Follow-up: Car did not write horn(). Where did it come from?
+
+
+Q2. Overriding a default method
+
+interface Vehicle {
+    void drive();
+    default void horn() { System.out.println("Beep beep"); }
+}
+
+class Bike implements Vehicle {
+    public void drive() { System.out.println("Bike is moving"); }
+    public void horn()  { System.out.println("Tring tring"); }
+}
+
+public class Q2 {
+    public static void main(String[] args) {
+        Vehicle v = new Bike();
+        v.drive();
+        v.horn();
+    }
+}
+
+
+Q3. Static method
+
+interface Calculator {
+    static int add(int a, int b) { return a + b; }
+}
+
+class MyCalc implements Calculator { }
+
+public class Q3 {
+    public static void main(String[] args) {
+        System.out.println(Calculator.add(2, 3));      // Line 1
+        System.out.println(MyCalc.add(2, 3));          // Line 2
+        System.out.println(new MyCalc().add(2, 3));    // Line 3
+    }
+}
+
+Follow-up: How is calling a static method of an interface different from calling a static method of a class?
+
+
+Q4. Private method
+
+interface Greeter {
+    default void morning() { show("Good morning"); }
+    default void night()   { show("Good night"); }
+    private void show(String msg) { System.out.println(msg + "!"); }
+}
+
+class Student implements Greeter { }
+
+public class Q4 {
+    public static void main(String[] args) {
+        Greeter g = new Student();
+        g.morning();          // Line 1
+        g.night();            // Line 2
+        g.show("Hello");      // Line 3
+    }
+}
+
+Follow-up: Why is show() made private instead of default?
+
+
+Q5. Same default method in two interfaces
+
+interface Pen    { default void write() { System.out.println("Pen writing"); } }
+interface Pencil { default void write() { System.out.println("Pencil writing"); } }
+
+class Stylus implements Pen, Pencil { }
+
+Does this compile? If not, fix the Stylus class so that it prints:
+Pen writing
+Pencil writing
+
+Hint: Use InterfaceName.super.methodName()
+
+
+Q6. Write the code
+
+Complete the interface so that the program prints the output shown.
+
+interface Shape {
+    double area();
+    // 1. Add a default method display() that prints "Area = " followed by area()
+    // 2. Add a static method unit() that returns "sq.cm"
+}
+
+class Square implements Shape {
+    private double side;
+    Square(double side) { this.side = side; }
+    public double area() { return side * side; }
+}
+
+Q6. Write the code
+
+Complete the interface so that the program prints the output shown.
+
+interface FoodOrder {
+double itemTotal();
+// 1. Add a static method deliveryCharge() that returns 30
+// 2. Add a default method showBill() that prints "Total to pay = "
+// followed by itemTotal() + deliveryCharge()
+}
+
+class PizzaOrder implements FoodOrder {
+private int quantity;
+PizzaOrder(int quantity) { this.quantity = quantity; }
+public double itemTotal() { return quantity * 150; }
+}
+
+public class Q6 {
+public static void main(String[] args) {
+FoodOrder order = new PizzaOrder(2);
+order.showBill();
+System.out.println("Delivery charge: " + FoodOrder.deliveryCharge());
+}
+}
+
+Expected output:
+Total to pay = 330.0
+Delivery charge: 30.0
